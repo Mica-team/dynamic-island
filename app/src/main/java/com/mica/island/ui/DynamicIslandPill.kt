@@ -59,7 +59,12 @@ fun DynamicIslandPill(
         // Main Island Pill
         Surface(
             color = Color.Black,
-            shape = RoundedCornerShape(if (expanded) 28.dp else 50.dp),
+            shape = RoundedCornerShape(
+                topStart = 20.dp,
+                topEnd = 20.dp,
+                bottomStart = if (expanded) 28.dp else 50.dp,
+                bottomEnd = if (expanded) 28.dp else 50.dp
+            ),
             modifier = Modifier
                 .animateContentSize(
                     animationSpec = spring(
@@ -79,11 +84,11 @@ fun DynamicIslandPill(
                 )
         ) {
             if (expanded && state.isActive) {
-                // Expanded View
+                // Expanded View (pushes content below the waterdrop notch)
                 Column(
                     modifier = Modifier
                         .width(320.dp)
-                        .padding(16.dp)
+                        .padding(top = 34.dp, start = 16.dp, end = 16.dp, bottom = 16.dp)
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -130,37 +135,51 @@ fun DynamicIslandPill(
                     }
                 }
             } else {
-                // Compact Pill View
+                // Compact Split-Wing View (wraps around center waterdrop camera)
                 Row(
                     modifier = Modifier
                         .defaultMinSize(minWidth = state.pillWidth.dp, minHeight = state.pillHeight.dp)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.Center
                 ) {
                     if (state.isActive) {
-                        Icon(
-                            imageVector = if (state.isMedia) Icons.Rounded.MusicNote else Icons.Rounded.Notifications,
-                            contentDescription = null,
-                            tint = dynamicColors.primary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = state.title,
-                            color = Color.White,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 120.dp)
-                        )
+                        // Left Wing: App/Media Icon
+                        Box(
+                            modifier = Modifier.width(36.dp),
+                            contentAlignment = Alignment.CenterStart
+                        ) {
+                            Icon(
+                                imageVector = if (state.isMedia) Icons.Rounded.MusicNote else Icons.Rounded.Notifications,
+                                contentDescription = null,
+                                tint = dynamicColors.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+
+                        // Center Dead-Zone for Waterdrop Notch
+                        Spacer(modifier = Modifier.width(state.cameraGapWidth.dp))
+
+                        // Right Wing: Short Text / Visualizer
+                        Box(
+                            modifier = Modifier.widthIn(min = 36.dp, max = 95.dp),
+                            contentAlignment = Alignment.CenterEnd
+                        ) {
+                            Text(
+                                text = state.title,
+                                color = Color.White,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
                 }
             }
         }
 
-        // Secondary Split Mini-Pill (Free!)
+        // Secondary Split Mini-Pill
         AnimatedVisibility(
             visible = !expanded && state.hasSecondaryAlert,
             enter = scaleIn() + fadeIn(),
