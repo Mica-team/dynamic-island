@@ -14,9 +14,10 @@ data class IslandUiState(
     val isHidden: Boolean = false,
     val hasSecondaryAlert: Boolean = false,
     val offsetX: Float = 0f,
-    val offsetY: Float = 8f,
-    val pillWidth: Float = 130f,
-    val pillHeight: Float = 34f
+    val offsetY: Float = 0f,
+    val pillWidth: Float = 150f,
+    val pillHeight: Float = 32f,
+    val cameraGapWidth: Float = 38f
 )
 
 object IslandRepository {
@@ -53,9 +54,15 @@ object IslandRepository {
         _state.update { it.copy(isHidden = hidden) }
     }
 
-    fun updateCalibration(x: Float, y: Float, width: Float, height: Float) {
+    fun updateCalibration(x: Float, y: Float, width: Float, height: Float, cameraGap: Float) {
         _state.update {
-            it.copy(offsetX = x, offsetY = y, pillWidth = width, pillHeight = height)
+            it.copy(
+                offsetX = x,
+                offsetY = y,
+                pillWidth = width,
+                pillHeight = height,
+                cameraGapWidth = cameraGap
+            )
         }
     }
 }
