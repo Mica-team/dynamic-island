@@ -7,6 +7,8 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -42,12 +44,14 @@ fun SetupAndCalibrationScreen() {
     var offsetY by remember { mutableFloatStateOf(state.offsetY) }
     var width by remember { mutableFloatStateOf(state.pillWidth) }
     var height by remember { mutableFloatStateOf(state.pillHeight) }
+    var cameraGap by remember { mutableFloatStateOf(state.cameraGapWidth) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text(
             text = "Dynamic Island",
@@ -60,7 +64,6 @@ fun SetupAndCalibrationScreen() {
             color = MaterialTheme.colorScheme.primary
         )
 
-        // Permissions
         Button(
             onClick = { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
             modifier = Modifier.fillMaxWidth()
@@ -75,12 +78,11 @@ fun SetupAndCalibrationScreen() {
             Text("2. Enable Notification Access")
         }
 
-        // Test Trigger
         OutlinedButton(
             onClick = {
                 IslandRepository.updateNotification(
                     pkg = "com.mica.island.test",
-                    title = "Dynamic Island Active",
+                    title = "Playing Music",
                     subtitle = "Tap to expand • Swipe left/right for gestures",
                     isMedia = true
                 )
@@ -92,31 +94,36 @@ fun SetupAndCalibrationScreen() {
 
         HorizontalDivider()
 
-        // Cutout Calibration Sliders
-        Text("Cutout Position & Size", fontWeight = FontWeight.SemiBold)
+        Text("Waterdrop Notch Calibration", fontWeight = FontWeight.SemiBold)
+
+        Text("Camera Notch Gap: ${cameraGap.toInt()} dp")
+        Slider(value = cameraGap, onValueChange = {
+            cameraGap = it
+            IslandRepository.updateCalibration(offsetX, offsetY, width, height, cameraGap)
+        }, valueRange = 0f..90f)
 
         Text("Horizontal Offset (X): ${offsetX.toInt()} dp")
         Slider(value = offsetX, onValueChange = {
             offsetX = it
-            IslandRepository.updateCalibration(offsetX, offsetY, width, height)
+            IslandRepository.updateCalibration(offsetX, offsetY, width, height, cameraGap)
         }, valueRange = -150f..150f)
 
         Text("Vertical Offset (Y): ${offsetY.toInt()} dp")
         Slider(value = offsetY, onValueChange = {
             offsetY = it
-            IslandRepository.updateCalibration(offsetX, offsetY, width, height)
+            IslandRepository.updateCalibration(offsetX, offsetY, width, height, cameraGap)
         }, valueRange = 0f..80f)
 
         Text("Width: ${width.toInt()} dp")
         Slider(value = width, onValueChange = {
             width = it
-            IslandRepository.updateCalibration(offsetX, offsetY, width, height)
+            IslandRepository.updateCalibration(offsetX, offsetY, width, height, cameraGap)
         }, valueRange = 80f..260f)
 
         Text("Height: ${height.toInt()} dp")
         Slider(value = height, onValueChange = {
             height = it
-            IslandRepository.updateCalibration(offsetX, offsetY, width, height)
+            IslandRepository.updateCalibration(offsetX, offsetY, width, height, cameraGap)
         }, valueRange = 24f..60f)
     }
 }
