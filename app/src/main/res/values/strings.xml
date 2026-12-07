@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Dynamic Island</string>
+    <string name="accessibility_desc">Draws the Dynamic Island pill over the status bar and enables swipe gestures.</string>
+</resources>
